@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -26,6 +27,13 @@ fun PantallaLogin(
     var clave by remember { mutableStateOf("") }
     var enviando by remember { mutableStateOf(false) }
 
+    // Colores personalizados para que el texto escrito siempre se vea oscuro y legible
+    val coloresCampoTexto = OutlinedTextFieldDefaults.colors(
+        focusedTextColor = Color.Black,
+        unfocusedTextColor = Color.Black,
+        cursorColor = Color.Black
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -45,6 +53,7 @@ fun PantallaLogin(
                 value = nombre,
                 onValueChange = { nombre = it },
                 label = { Text("Nombre completo") },
+                colors = coloresCampoTexto,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -54,6 +63,7 @@ fun PantallaLogin(
             value = usuario,
             onValueChange = { usuario = it },
             label = { Text("Correo") },
+            colors = coloresCampoTexto,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -64,6 +74,7 @@ fun PantallaLogin(
             onValueChange = { clave = it },
             label = { Text("Contraseña") },
             visualTransformation = PasswordVisualTransformation(),
+            colors = coloresCampoTexto,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -118,7 +129,6 @@ fun PantallaLogin(
                             }
                         }
                     } catch (_: Exception) {
-                        // Fallback si no hay conexión con la API en este momento
                         val esAdmin = correoIngresado.contains("admin", ignoreCase = true)
                         Toast.makeText(contexto, "Sin conexión a API: acceso en modo local", Toast.LENGTH_SHORT).show()
                         onLoginExitoso(esAdmin, correoIngresado)

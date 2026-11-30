@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     private const val BASE_URL = "http://localhost:8080/"
+    private const val EXTERNAL_CALENDAR_URL = "https://date.nager.at/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
@@ -31,11 +32,23 @@ object RetrofitClient {
             .build()
     }
 
+    private val retrofitCalendario: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(EXTERNAL_CALENDAR_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
     val api: ReporteApiService by lazy {
         retrofit.create(ReporteApiService::class.java)
     }
 
     val usuarioApi: UsuarioApiService by lazy {
         retrofit.create(UsuarioApiService::class.java)
+    }
+
+    val calendarioApi: CalendarioApiService by lazy {
+        retrofitCalendario.create(CalendarioApiService::class.java)
     }
 }

@@ -15,6 +15,7 @@ import com.example.reportarecinto.data.ReporteDatabaseHelper
 import com.example.reportarecinto.data.ReporteRepository
 import com.example.reportarecinto.ui.admin.PantallaAdmin
 import com.example.reportarecinto.ui.auth.PantallaLogin
+import com.example.reportarecinto.ui.calendario.PantallaCalendario
 import com.example.reportarecinto.ui.inicio.PantallaInicio
 import com.example.reportarecinto.ui.reportes.ListaReportes
 import com.example.reportarecinto.ui.reportes.PantallaReportes
@@ -110,9 +111,16 @@ class MainActivity : ComponentActivity() {
                                             scope.launch { drawerState.close() }
                                         }
                                     )
+                                    NavigationDrawerItem(
+                                        label = { Text("Agenda y Evaluaciones") },
+                                        selected = pantallaActual == 3,
+                                        onClick = {
+                                            pantallaActual = 3
+                                            scope.launch { drawerState.close() }
+                                        }
+                                    )
                                     Spacer(modifier = Modifier.weight(1f))
 
-                                    // CERRAR SESIÓN DESDE EL MENÚ LATERAL
                                     NavigationDrawerItem(
                                         label = { Text("🚪 Cerrar Sesión") },
                                         selected = false,
@@ -163,6 +171,12 @@ class MainActivity : ComponentActivity() {
                                             selected = pantallaActual == 2,
                                             onClick = { pantallaActual = 2 }
                                         )
+                                        NavigationBarItem(
+                                            icon = { Text("📅") },
+                                            label = { Text("Agenda") },
+                                            selected = pantallaActual == 3,
+                                            onClick = { pantallaActual = 3 }
+                                        )
                                     }
                                 }
                             ) { innerPadding ->
@@ -178,6 +192,7 @@ class MainActivity : ComponentActivity() {
                                             onReporteGuardado = { pantallaActual = 0 }
                                         )
                                         2 -> PantallaAdmin(viewModel = reporteViewModel)
+                                        3 -> PantallaCalendario(viewModel = reporteViewModel)
                                     }
                                 }
                             }
