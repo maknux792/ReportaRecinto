@@ -171,4 +171,38 @@ class ReporteViewModelTest {
         assertEquals(3, viewModel.eventosCalendario.value.size)
         assertTrue(viewModel.eventosCalendario.value.all { it.tipo == "Evaluación" })
     }
+    @Test
+    fun actualizarReporte_enLinea_sincronizaSinError() = runTest {
+        val editado = Reporte(id = "10", titulo = "Actualizado", estado = "Solucionado")
+        coEvery { repository.actualizarReporte("10", editado) } returns true
+        coEvery { repository.obtenerReportes() } returns Pair(listOf(editado), true)
+
+        val viewModel = ReporteViewModel(repository)
+        advanceUntilIdle()
+
+        var exito = false
+        viewModel.actualizarReporte("10", editado) { exito = true }
+        advanceUntilIdle()
+
+        assertTrue(exito)
+        assertTrue(viewModel.conectadoApi.value)
+        assertNull(viewModel.mensajeError.value)
+        coVerify { repository.actualizarReporte("10", editado) }
+    }
+
+    @Test
+    fun cargarReportes_recargaManual_actualizaEstadoCorrectamente() = runTest {
+        val reporte1 = Reporte(id = "1", titulo = "Foco quemado", lugar = "Pasillos")
+        val reporte2 = Reporte(id = "2", titulo = "Gotera", lugar = "Biblioteca")
+        coEvery { repository.obtenerReportes() } returns Pair(listOf(reporte1, reporte2), true)
+
+        val viewModel = ReporteViewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.cargarReportes()
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.reportes.value.size)
+        assertFalse(viewModel.cargando.value)
+    }
 }

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class ReporteViewModel(
     private val repository: ReporteRepository
@@ -29,6 +30,9 @@ class ReporteViewModel(
 
     private val _eventosCalendario = MutableStateFlow<List<EventoCalendario>>(emptyList())
     val eventosCalendario: StateFlow<List<EventoCalendario>> = _eventosCalendario.asStateFlow()
+
+    // Lista en memoria de días festivos y actividades creadas por el administrador
+    private val eventosManuales = mutableListOf<EventoCalendario>()
 
     init {
         cargarReportes()
@@ -96,6 +100,40 @@ class ReporteViewModel(
         }
     }
 
+    // Validación desacoplada de la UI para el formulario de Agenda
+    fun validarNuevoEvento(fecha: String, titulo: String): Pair<String?, String?> {
+        val regexFecha = Regex("""^\d{4}-\d{2}-\d{2}$""")
+        val errorFecha = when {
+            fecha.isBlank() -> "La fecha es obligatoria"
+            !regexFecha.matches(fecha.trim()) -> "Use el formato AAAA-MM-DD (ej: 2026-12-20)"
+            else -> null
+        }
+        val errorTitulo = when {
+            titulo.isBlank() -> "El nombre del evento es obligatorio"
+            titulo.trim().length < 4 -> "Debe tener al menos 4 caracteres"
+            else -> null
+        }
+        return Pair(errorFecha, errorTitulo)
+    }
+
+    fun agregarEventoCalendario(fecha: String, titulo: String, tipo: String) {
+        val nuevoEvento = EventoCalendario(
+            id = UUID.randomUUID().toString(),
+            date = fecha.trim(),
+            localName = titulo.trim(),
+            name = titulo.trim(),
+            tipo = tipo,
+            esManual = true
+        )
+        eventosManuales.add(nuevoEvento)
+        cargarCalendarioEscolar()
+    }
+
+    fun eliminarEventoCalendario(id: String) {
+        eventosManuales.removeAll { it.id == id }
+        cargarCalendarioEscolar()
+    }
+
     fun cargarCalendarioEscolar() {
         viewModelScope.launch {
             val evaluaciones = listOf(
@@ -121,9 +159,11 @@ class ReporteViewModel(
                     .filter { it.date >= "2026-11-30" }
                     .map { it.copy(tipo = "Feriado API Externa") }
 
-                _eventosCalendario.value = (evaluaciones + feriadosApi).sortedBy { it.date }
+                _eventosCalendario.value = (evaluaciones + feriadosApi + eventosManuales)
+                    .sortedBy { it.date }
             } catch (_: Exception) {
-                _eventosCalendario.value = evaluaciones
+                _eventosCalendario.value = (evaluaciones + eventosManuales)
+                    .sortedBy { it.date }
             }
         }
     }

@@ -5,6 +5,11 @@
     <!-- 1. Permiso obligatorio para salir a la red -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- 2. Permiso para uar carmara en subir reporte -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -17,7 +22,7 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
 
-        <!-- 2. android:usesCleartextTraffic="true" arriba permite conectar a http://10.0.2.2:8080 -->
+        <!-- 3. android:usesCleartextTraffic="true" arriba permite conectar a http://10.0.2.2:8080 -->
 
         <activity
             android:name=".MainActivity"
