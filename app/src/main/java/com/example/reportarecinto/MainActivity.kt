@@ -82,7 +82,7 @@ class MainActivity : ComponentActivity() {
                                 ModalDrawerSheet {
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
-                                        text = "reportEdu - Menú",
+                                        text = if (esAdminActual) "reportEdu - Admin" else "reportEdu - Menú",
                                         style = MaterialTheme.typography.titleLarge,
                                         modifier = Modifier.padding(16.dp)
                                     )
@@ -103,14 +103,19 @@ class MainActivity : ComponentActivity() {
                                             scope.launch { drawerState.close() }
                                         }
                                     )
-                                    NavigationDrawerItem(
-                                        label = { Text("Panel Admin") },
-                                        selected = pantallaActual == 2,
-                                        onClick = {
-                                            pantallaActual = 2
-                                            scope.launch { drawerState.close() }
-                                        }
-                                    )
+
+                                    // SOLO SE MUESTRA SI ES ADMINISTRADOR
+                                    if (esAdminActual) {
+                                        NavigationDrawerItem(
+                                            label = { Text("Panel Admin") },
+                                            selected = pantallaActual == 2,
+                                            onClick = {
+                                                pantallaActual = 2
+                                                scope.launch { drawerState.close() }
+                                            }
+                                        )
+                                    }
+
                                     NavigationDrawerItem(
                                         label = { Text("Agenda y Evaluaciones") },
                                         selected = pantallaActual == 3,
@@ -165,12 +170,17 @@ class MainActivity : ComponentActivity() {
                                             selected = pantallaActual == 1,
                                             onClick = { pantallaActual = 1 }
                                         )
-                                        NavigationBarItem(
-                                            icon = { Text("⚙️") },
-                                            label = { Text("Admin") },
-                                            selected = pantallaActual == 2,
-                                            onClick = { pantallaActual = 2 }
-                                        )
+
+                                        // SOLO SE MUESTRA SI ES ADMINISTRADOR
+                                        if (esAdminActual) {
+                                            NavigationBarItem(
+                                                icon = { Text("⚙️") },
+                                                label = { Text("Admin") },
+                                                selected = pantallaActual == 2,
+                                                onClick = { pantallaActual = 2 }
+                                            )
+                                        }
+
                                         NavigationBarItem(
                                             icon = { Text("📅") },
                                             label = { Text("Agenda") },
@@ -191,7 +201,16 @@ class MainActivity : ComponentActivity() {
                                             correoUsuarioActual = correoActual,
                                             onReporteGuardado = { pantallaActual = 0 }
                                         )
-                                        2 -> PantallaAdmin(viewModel = reporteViewModel)
+                                        2 -> {
+                                            if (esAdminActual) {
+                                                PantallaAdmin(viewModel = reporteViewModel)
+                                            } else {
+                                                ListaReportes(
+                                                    viewModel = reporteViewModel,
+                                                    correoUsuarioActual = correoActual
+                                                )
+                                            }
+                                        }
                                         3 -> PantallaCalendario(viewModel = reporteViewModel)
                                     }
                                 }
