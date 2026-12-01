@@ -18,9 +18,9 @@ Aplicación móvil nativa para Android desarrollada en **Kotlin** y **Jetpack Co
 
 * **Autenticación y Control de Roles:** Inicio de sesión con validación contra backend (`UsuarioApiService`) y respaldo local, diferenciando entre perfil **Usuario** (creación y seguimiento de reportes) y **Administrador** (gestión de estados, edición y resolución de incidencias).
 * **Gestión de Reportes (CRUD completo):**
-   * **Crear:** Registro de incidencias con título, ubicación dentro del recinto, descripción detallada, fotografía adjunta y cálculo automático de prioridad (`Alta`, `Media`, `Baja`) según criticidad del espacio.
-   * **Leer:** Listado dinámico con estado de conexión en tiempo real e indicadores visuales de sincronización.
-   * **Actualizar y Eliminar:** Modificación de estado (`Pendiente`, `En Proceso`, `Solucionado`) y administración de registros.
+    * **Crear:** Registro de incidencias con título, ubicación dentro del recinto, descripción detallada, fotografía adjunta y cálculo automático de prioridad (`Alta`, `Media`, `Baja`) según criticidad del espacio.
+    * **Leer:** Listado dinámico con estado de conexión en tiempo real e indicadores visuales de sincronización.
+    * **Actualizar y Eliminar:** Modificación de estado (`Pendiente`, `En Proceso`, `Solucionado`) y administración de registros.
 * **Arquitectura Offline-First (Spring Boot + SQLite):** Sincronización automática contra backend REST en Spring Boot con respaldo transparente en base de datos local **SQLite** cuando no hay conectividad, garantizando la continuidad operativa sin pérdida de datos.
 * **Agenda Escolar y Feriados Oficiales:** Pantalla de calendario que combina evaluaciones académicas internas con feriados nacionales obtenidos dinámicamente desde una API externa.
 * **Calidad y Seguridad:** Suite de pruebas unitarias con **JUnit 4**, **MockK** y **Kotlinx Coroutines Test** con cobertura superior al **80%** en reglas de negocio (`model`) y gestión de estado (`viewmodel`), además de compilación de APK de producción firmado digitalmente.
@@ -45,8 +45,6 @@ Aplicación móvil nativa para Android desarrollada en **Kotlin** y **Jetpack Co
 | :--- | :--- | :--- |
 | `GET` | `/api/usuarios` | Obtiene los usuarios registrados para validación de acceso y roles. |
 | `POST` | `/api/usuarios/login` | Autentica credenciales de usuario (`Usuario` / `Admin`). |
-
-*(Nota: Si en `ReporteApiService.kt` o `UsuarioApiService.kt` tus rutas usan `/reportes` o `/usuarios` sin el prefijo `/api`, ajusta la tabla según tus anotaciones `@GET`/`@POST`).*
 
 ### B. API Externa (Nager.Date Public Holidays API)
 * **Base URL:** `https://date.nager.at/` *(configurado en `RetrofitClient.calendarioApi`)*
