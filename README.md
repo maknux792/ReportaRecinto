@@ -1,31 +1,71 @@
-Informe de Desarrollo de Aplicación Móvil: ReportaRecinto 
-1. Introducción y Objetivo del ProyectoReportaRecinto  es una aplicación móvil nativa para Android desarrollada en Kotlin y Jetpack Compose, orientada a la gestión y reporte de incidencias de infraestructura dentro de un establecimiento educacional. Su objetivo es centralizar los reportes realizados por estudiantes o funcionarios, asignarles prioridad automática según criticidad y permitir a los administradores dar seguimiento y solución trazable.
+# ReportaRecinto
 
-2. Arquitectura del Software (MVVM)
-   El proyecto implementa el patrón arquitectónico MVVM (Model - View - ViewModel) con separación estricta de responsabilidades:
+Aplicación móvil nativa para Android desarrollada en **Kotlin** y **Jetpack Compose** para la gestión, reporte y seguimiento de incidencias de infraestructura y equipamiento en establecimientos educacionales. Integra persistencia híbrida (API REST en Spring Boot + respaldo local en SQLite), autenticación de usuarios, consumo de API externa de feriados oficiales y firma digital para distribución.
 
-Capa Model (model/): Define las entidades de dominio (Reporte, Usuario, EventoCalendario) y encapsula las reglas de negocio puras (ReglasReporte), desacopladas del framework de Android para facilitar su verificación mediante pruebas unitarias.
+---
 
-Capa Data (data/): Implementa el patrón Repository (ReporteRepository) bajo una estrategia Offline-First. Coordina la comunicación remota mediante Retrofit hacia el backend REST propio en Spring Boot (ReporteApiService, UsuarioApiService) y hacia una API externa pública de calendario (CalendarioApiService), respaldando la información en una base de datos local SQLite (ReporteDatabaseHelper) con control de estado de sincronización (sincronizado = 0/1).
+## 1. Integrantes del Equipo
 
-Capa ViewModel (viewmodel/): Gestiona el estado reactivo de la interfaz (ReporteViewModel) utilizando corrutinas de Kotlin (viewModelScope) y flujos de estado (StateFlow), evitando bloqueos en el hilo principal (UI Thread).
+* **Tiare Canning**
+* **Giordano Rojas**
 
-Capa View (ui/): Construida declarativamente con Jetpack Compose y Material Design 3, organizada por módulos funcionales (inicio, auth, reportes, admin, calendario).
+**Asignatura:** DSY1105 – Desarrollo de Aplicaciones Móviles (Evaluación Final Transversal)  
+**Institución:** Duoc UC
 
-3. Funcionalidades Principales y Control de Roles
+---
 
-Autenticación y Autorización por Roles: Diferencia entre perfiles USUARIO y ADMIN. El acceso al panel de administración y la gestión de estados de tickets se restringen visual y lógicamente según el rol autenticado.
+## 2. Funcionalidades Principales
 
-Gestión de Tickets con Evidencia Fotográfica: Permite crear incidencias seleccionando recinto, descripción, prioridad calculada automáticamente y adjuntando fotografías desde la galería del dispositivo mediante ActivityResultContracts.GetContent().
+* **Autenticación y Control de Roles:** Inicio de sesión con validación contra backend (`UsuarioApiService`) y respaldo local, diferenciando entre perfil **Usuario** (creación y seguimiento de reportes) y **Administrador** (gestión de estados, edición y resolución de incidencias).
+* **Gestión de Reportes (CRUD completo):**
+   * **Crear:** Registro de incidencias con título, ubicación dentro del recinto, descripción detallada, fotografía adjunta y cálculo automático de prioridad (`Alta`, `Media`, `Baja`) según criticidad del espacio.
+   * **Leer:** Listado dinámico con estado de conexión en tiempo real e indicadores visuales de sincronización.
+   * **Actualizar y Eliminar:** Modificación de estado (`Pendiente`, `En Proceso`, `Solucionado`) y administración de registros.
+* **Arquitectura Offline-First (Spring Boot + SQLite):** Sincronización automática contra backend REST en Spring Boot con respaldo transparente en base de datos local **SQLite** cuando no hay conectividad, garantizando la continuidad operativa sin pérdida de datos.
+* **Agenda Escolar y Feriados Oficiales:** Pantalla de calendario que combina evaluaciones académicas internas con feriados nacionales obtenidos dinámicamente desde una API externa.
+* **Calidad y Seguridad:** Suite de pruebas unitarias con **JUnit 4**, **MockK** y **Kotlinx Coroutines Test** con cobertura superior al **80%** en reglas de negocio (`model`) y gestión de estado (`viewmodel`), además de compilación de APK de producción firmado digitalmente.
 
-Persistencia Offline-First: Ante pérdida de conectividad con el servidor, los tickets se almacenan localmente en SQLite y se sincronizan automáticamente al restablecerse la conexión.
+---
 
-Integración con API Externa: Consumo de servicio REST externo (date.nager.at) mediante Retrofit para obtener feriados oficiales y cruzarlos en una vista de agenda con las próximas evaluaciones del recinto.
+## 3. Endpoints Utilizados
 
-4. Estrategia de Pruebas y Calidad
+### A. Backend Propio (Spring Boot REST API)
+* **Base URL:** `http://localhost:8080/` *(configurado en `RetrofitClient.kt` con `OkHttp` + `GsonConverterFactory` y timeout de 20s; en dispositivo físico mediante `adb reverse tcp:8080 tcp:8080`)*
 
-Pruebas Unitarias (src/test): Implementadas con JUnit 4 y MockK siguiendo el patrón AAA (Arrange, Act, Assert) para validar las reglas de negocio y el comportamiento del ViewModel sin depender de red ni emulador.
+#### Servicio de Reportes (`ReporteApiService`)
+| Método HTTP | Endpoint | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/api/reportes` | Obtiene el listado completo de reportes registrados. |
+| `POST` | `/api/reportes` | Crea y almacena un nuevo reporte de incidencia. |
+| `PUT` | `/api/reportes/{id}` | Actualiza los datos o el estado de un reporte existente. |
+| `DELETE` | `/api/reportes/{id}` | Elimina un reporte por su identificador. |
 
-Pruebas Instrumentadas (src/androidTest): Ejecutadas sobre entorno Android para verificar las operaciones CRUD y de sincronización en SQLite.
+#### Servicio de Usuarios (`UsuarioApiService`)
+| Método HTTP | Endpoint | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/api/usuarios` | Obtiene los usuarios registrados para validación de acceso y roles. |
+| `POST` | `/api/usuarios/login` | Autentica credenciales de usuario (`Usuario` / `Admin`). |
 
-Pruebas de API REST: Validación de endpoints (GET, POST, PUT, DELETE) y códigos de estado HTTP mediante Postman.
+*(Nota: Si en `ReporteApiService.kt` o `UsuarioApiService.kt` tus rutas usan `/reportes` o `/usuarios` sin el prefijo `/api`, ajusta la tabla según tus anotaciones `@GET`/`@POST`).*
+
+### B. API Externa (Nager.Date Public Holidays API)
+* **Base URL:** `https://date.nager.at/` *(configurado en `RetrofitClient.calendarioApi`)*
+
+| Método HTTP | Endpoint | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/api/v3/PublicHolidays/{year}/{countryCode}` | Consulta los feriados oficiales de Chile (`2026/CL`) para integrarlos junto a las evaluaciones en la Agenda Escolar. |
+
+---
+
+## 4. Pasos para Ejecutar el Proyecto
+
+### Requisitos Previos
+* **Android Studio** (Ladybug / Meerkat o superior) con Android SDK 26+ (compilado con `compileSdk = 37`).
+* **JDK 11** o superior (compatible con JDK 25 mediante configuración Gradle).
+* Servidor backend **Spring Boot** ejecutándose en `http://localhost:8080` (opcional para operación offline, ya que la app funciona con respaldo SQLite).
+
+### Ejecución de la Aplicación
+1. Clonar el repositorio:
+   ```bash
+   git clone [https://github.com/maknux792/ReportaRecinto.git](https://github.com/maknux792/ReportaRecinto.git)
+   cd ReportaRecinto

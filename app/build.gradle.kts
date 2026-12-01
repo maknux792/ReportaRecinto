@@ -8,6 +8,11 @@ android {
     compileSdk {
         version = release(37)
     }
+    testOptions {
+        unitTests.all {
+            it.jvmArgs("-Dnet.bytebuddy.experimental=true")
+        }
+    }
 
     defaultConfig {
         applicationId = "com.example.reportarecinto"
@@ -18,7 +23,24 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        create("release") {
+            storeFile = file("../keystore/upload-keystore")
+            storePassword = "report123"
+            keyAlias = "reportrecinto"
+            keyPassword = "report123"
+        }
+    }
 
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
     buildTypes {
         release {
             optimization {

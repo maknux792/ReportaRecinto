@@ -9,37 +9,84 @@ import org.junit.Test
 class ReglasReporteTest {
 
     @Test
-    fun calcularPrioridadPorLugar_retornaAltaEnSalasCriticas() {
-        val resultado = ReglasReporte.calcularPrioridadPorLugar("Enfermería")
-        assertEquals("Alta", resultado)
+    fun calcularPrioridadPorLugar_cubreTodasLasPrioridades() {
+        assertEquals("Alta", ReglasReporte.calcularPrioridadPorLugar("Enfermería"))
+        assertEquals("Alta", ReglasReporte.calcularPrioridadPorLugar("Sala PIE"))
+        assertEquals("Alta", ReglasReporte.calcularPrioridadPorLugar("Sala Sensorial"))
+        assertEquals("Alta", ReglasReporte.calcularPrioridadPorLugar("Salas de Clases"))
+        assertEquals("Alta", ReglasReporte.calcularPrioridadPorLugar("Pasillos"))
+
+        assertEquals("Media", ReglasReporte.calcularPrioridadPorLugar("Salas de Computación"))
+        assertEquals("Media", ReglasReporte.calcularPrioridadPorLugar("Centro de Innovación Escolar"))
+        assertEquals("Media", ReglasReporte.calcularPrioridadPorLugar("Casino"))
+
+        assertEquals("Baja", ReglasReporte.calcularPrioridadPorLugar("Patio Central"))
+        assertEquals("Baja", ReglasReporte.calcularPrioridadPorLugar(""))
     }
 
     @Test
-    fun esFormularioReporteValido_retornaTrueCuandoTodosLosCamposEstanCompletos() {
-        val valido = ReglasReporte.esFormularioReporteValido(
-            titulo = "Fuga de agua",
-            nombreUsuario = "Ana",
-            lugar = "Casino",
-            descripcion = "Gotera en el techo",
-            tieneFoto = true
+    fun esFormularioReporteValido_validaCamposYFoto() {
+        assertTrue(
+            ReglasReporte.esFormularioReporteValido(
+                titulo = "Fuga de agua",
+                nombreUsuario = "Ana",
+                lugar = "Casino",
+                descripcion = "Gotera en el techo",
+                tieneFoto = true
+            )
         )
-        assertTrue(valido)
-    }
-
-    @Test
-    fun esFormularioReporteValido_retornaFalseCuandoFaltaFoto() {
-        val valido = ReglasReporte.esFormularioReporteValido(
-            titulo = "Fuga de agua",
-            nombreUsuario = "Ana",
-            lugar = "Casino",
-            descripcion = "Gotera en el techo",
-            tieneFoto = false
+        assertFalse(
+            ReglasReporte.esFormularioReporteValido(
+                titulo = "   ",
+                nombreUsuario = "Ana",
+                lugar = "Casino",
+                descripcion = "Gotera",
+                tieneFoto = true
+            )
         )
-        assertFalse(valido)
+        assertFalse(
+            ReglasReporte.esFormularioReporteValido(
+                titulo = "Fuga",
+                nombreUsuario = "",
+                lugar = "Casino",
+                descripcion = "Gotera",
+                tieneFoto = true
+            )
+        )
+        assertFalse(
+            ReglasReporte.esFormularioReporteValido(
+                titulo = "Fuga",
+                nombreUsuario = "Ana",
+                lugar = "",
+                descripcion = "Gotera",
+                tieneFoto = true
+            )
+        )
+        assertFalse(
+            ReglasReporte.esFormularioReporteValido(
+                titulo = "Fuga",
+                nombreUsuario = "Ana",
+                lugar = "Casino",
+                descripcion = "",
+                tieneFoto = true
+            )
+        )
+        assertFalse(
+            ReglasReporte.esFormularioReporteValido(
+                titulo = "Fuga",
+                nombreUsuario = "Ana",
+                lugar = "Casino",
+                descripcion = "Gotera",
+                tieneFoto = false
+            )
+        )
     }
 
     @Test
-    fun esRolAdmin_retornaTrueParaRolAdmin() {
+    fun esRolAdmin_validaMayusculasMinusculasYNulos() {
         assertTrue(ReglasReporte.esRolAdmin("ADMIN"))
+        assertTrue(ReglasReporte.esRolAdmin("admin"))
+        assertFalse(ReglasReporte.esRolAdmin("USUARIO"))
+        assertFalse(ReglasReporte.esRolAdmin(null))
     }
 }
