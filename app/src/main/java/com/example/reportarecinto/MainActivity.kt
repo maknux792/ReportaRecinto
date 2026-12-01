@@ -211,7 +211,10 @@ class MainActivity : ComponentActivity() {
                                                 )
                                             }
                                         }
-                                        3 -> PantallaCalendario(viewModel = reporteViewModel)
+                                        3 -> PantallaCalendario(
+                                            viewModel = reporteViewModel,
+                                            esAdmin = esAdminActual
+                                        )
                                     }
                                 }
                             }
