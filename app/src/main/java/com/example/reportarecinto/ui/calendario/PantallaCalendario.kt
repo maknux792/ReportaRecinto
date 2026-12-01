@@ -33,7 +33,7 @@ fun PantallaCalendario(viewModel: ReporteViewModel) {
         }
 
         Text(
-            text = "Próximas evaluaciones y feriados oficiales (API externa)",
+            text = "Próximas evaluaciones y feriados oficiales",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary
         )
