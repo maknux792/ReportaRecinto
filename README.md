@@ -67,3 +67,7 @@ Aplicación móvil nativa para Android desarrollada en **Kotlin** y **Jetpack Co
    ```bash
    git clone [https://github.com/maknux792/ReportaRecinto.git](https://github.com/maknux792/ReportaRecinto.git)
    cd ReportaRecinto
+   
+   ### Credenciales de Acceso (Evaluación)
+* **Administrador:** `admin@gmail.com` *(habilita la gestión de estados, edición y resolución de incidencias)*
+* **Usuario estándar:** cualquier otro correo registrado o creado en el inicio de sesión
