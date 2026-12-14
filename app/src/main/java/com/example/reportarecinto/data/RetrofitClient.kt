@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-    private const val BASE_URL = "http://localhost:8080/"
+    private const val BASE_URL = "https://backendreportedu.onrender.com/"
     private const val EXTERNAL_CALENDAR_URL = "https://date.nager.at/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
