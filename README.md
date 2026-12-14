@@ -27,7 +27,7 @@ Aplicación móvil nativa para Android desarrollada en **Kotlin** y **Jetpack Co
 ## 3. Endpoints Utilizados
 
 ### A. Backend Propio (Spring Boot REST API)
-* **Base URL:** `http://localhost:8080/` (configurado en `RetrofitClient.kt` con OkHttp + `GsonConverterFactory` y timeout de 20s; en dispositivo físico mediante `adb reverse tcp:8080 tcp:8080`)
+* **Base URL:** `"https://backendreportedu.onrender.com/"` (configurado en `RetrofitClient.kt` con OkHttp + `GsonConverterFactory` y timeout de 20s; en dispositivo físico mediante `adb reverse tcp:8080 tcp:8080`)
 
 **Servicio de Reportes (`ReporteApiService`)**
 
@@ -59,7 +59,7 @@ Aplicación móvil nativa para Android desarrollada en **Kotlin** y **Jetpack Co
 ### Requisitos Previos
 * Android Studio (Ladybug / Meerkat o superior) con Android SDK 26+ (compilado con `compileSdk = 37`).
 * JDK 11 o superior (compatible con JDK 25 mediante configuración Gradle).
-* Servidor backend Spring Boot ejecutándose en `http://localhost:8080` (opcional para operación offline, ya que la app funciona con respaldo SQLite).
+* Servidor backend Spring Boot ejecutándose en `"https://backendreportedu.onrender.com/"` (opcional para operación offline, ya que la app funciona con respaldo SQLite).
 
 ### Ejecución de la Aplicación
 1. Clonar el repositorio:
